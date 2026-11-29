@@ -9,103 +9,53 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as TeacherRouteImport } from './routes/teacher'
-import { Route as StudentRouteImport } from './routes/student'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as SetupSecurityRouteImport } from './routes/setup-security'
-import { Route as SchoolRouteImport } from './routes/school'
-import { Route as SalesRepRouteImport } from './routes/sales-rep'
-import { Route as RegisterSchoolRouteImport } from './routes/register-school'
-import { Route as ManagerRouteImport } from './routes/manager'
-import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
-import { Route as ConsoleRouteImport } from './routes/console'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as TeacherIndexRouteImport } from './routes/teacher.index'
-import { Route as StudentIndexRouteImport } from './routes/student.index'
-import { Route as SchoolIndexRouteImport } from './routes/school.index'
-import { Route as ManagerIndexRouteImport } from './routes/manager.index'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ConsoleRouteImport } from './routes/console'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as ManagerRouteImport } from './routes/manager'
+import { Route as RegisterSchoolRouteImport } from './routes/register-school'
+import { Route as SalesRepRouteImport } from './routes/sales-rep'
+import { Route as SchoolRouteImport } from './routes/school'
+import { Route as SetupSecurityRouteImport } from './routes/setup-security'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as StudentRouteImport } from './routes/student'
+import { Route as TeacherRouteImport } from './routes/teacher'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
-import { Route as TeacherQuizzesRouteImport } from './routes/teacher.quizzes'
-import { Route as TeacherProjectsRouteImport } from './routes/teacher.projects'
-import { Route as TeacherAssignmentsRouteImport } from './routes/teacher.assignments'
-import { Route as StudentQuizzesRouteImport } from './routes/student.quizzes'
-import { Route as StudentProjectsRouteImport } from './routes/student.projects'
-import { Route as StudentAssignmentsRouteImport } from './routes/student.assignments'
-import { Route as SettingsChangePasswordRouteImport } from './routes/settings.change-password'
-import { Route as SchoolCreateTeacherRouteImport } from './routes/school.create-teacher'
-import { Route as SchoolBulkStudentsRouteImport } from './routes/school.bulk-students'
-import { Route as SchoolAddStudentRouteImport } from './routes/school.add-student'
-import { Route as ManagerUsersRouteImport } from './routes/manager.users'
-import { Route as ManagerSalesHierarchyRouteImport } from './routes/manager.sales-hierarchy'
-import { Route as ManagerPendingSchoolsRouteImport } from './routes/manager.pending-schools'
-import { Route as ManagerOnboardSchoolRouteImport } from './routes/manager.onboard-school'
-import { Route as ManagerDirectoryRouteImport } from './routes/manager.directory'
-import { Route as ManagerCreateSalesRepRouteImport } from './routes/manager.create-sales-rep'
-import { Route as ManagerAuditLogsRouteImport } from './routes/manager.audit-logs'
-import { Route as LearnSlugRouteImport } from './routes/learn.$slug'
-import { Route as AdminUsersRouteImport } from './routes/admin.users'
-import { Route as AdminSalesHierarchyRouteImport } from './routes/admin.sales-hierarchy'
-import { Route as AdminPendingSchoolsRouteImport } from './routes/admin.pending-schools'
-import { Route as AdminDirectoryRouteImport } from './routes/admin.directory'
-import { Route as AdminCreateSalesRepRouteImport } from './routes/admin.create-sales-rep'
 import { Route as AdminAuditLogsRouteImport } from './routes/admin.audit-logs'
+import { Route as AdminCreateSalesRepRouteImport } from './routes/admin.create-sales-rep'
+import { Route as AdminDirectoryRouteImport } from './routes/admin.directory'
+import { Route as AdminPendingSchoolsRouteImport } from './routes/admin.pending-schools'
+import { Route as AdminSalesHierarchyRouteImport } from './routes/admin.sales-hierarchy'
+import { Route as AdminUsersRouteImport } from './routes/admin.users'
+import { Route as LearnSlugRouteImport } from './routes/learn.$slug'
+import { Route as ManagerIndexRouteImport } from './routes/manager.index'
+import { Route as ManagerAuditLogsRouteImport } from './routes/manager.audit-logs'
+import { Route as ManagerCreateSalesRepRouteImport } from './routes/manager.create-sales-rep'
+import { Route as ManagerDirectoryRouteImport } from './routes/manager.directory'
+import { Route as ManagerOnboardSchoolRouteImport } from './routes/manager.onboard-school'
+import { Route as ManagerPendingSchoolsRouteImport } from './routes/manager.pending-schools'
+import { Route as ManagerSalesHierarchyRouteImport } from './routes/manager.sales-hierarchy'
+import { Route as ManagerUsersRouteImport } from './routes/manager.users'
+import { Route as SchoolIndexRouteImport } from './routes/school.index'
+import { Route as SchoolAddStudentRouteImport } from './routes/school.add-student'
+import { Route as SchoolBulkStudentsRouteImport } from './routes/school.bulk-students'
+import { Route as SchoolCreateTeacherRouteImport } from './routes/school.create-teacher'
+import { Route as SettingsChangePasswordRouteImport } from './routes/settings.change-password'
+import { Route as StudentIndexRouteImport } from './routes/student.index'
+import { Route as StudentAssignmentsRouteImport } from './routes/student.assignments'
+import { Route as StudentProjectsRouteImport } from './routes/student.projects'
+import { Route as StudentQuizzesRouteImport } from './routes/student.quizzes'
+import { Route as TeacherIndexRouteImport } from './routes/teacher.index'
+import { Route as TeacherAssignmentsRouteImport } from './routes/teacher.assignments'
+import { Route as TeacherProjectsRouteImport } from './routes/teacher.projects'
+import { Route as TeacherQuizzesRouteImport } from './routes/teacher.quizzes'
 import { Route as ApiPublicSchoolRegistrationsRouteImport } from './routes/api/public/school-registrations'
 
-const TeacherRoute = TeacherRouteImport.update({
-  id: '/teacher',
-  path: '/teacher',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const StudentRoute = StudentRouteImport.update({
-  id: '/student',
-  path: '/student',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SetupSecurityRoute = SetupSecurityRouteImport.update({
-  id: '/setup-security',
-  path: '/setup-security',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SchoolRoute = SchoolRouteImport.update({
-  id: '/school',
-  path: '/school',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SalesRepRoute = SalesRepRouteImport.update({
-  id: '/sales-rep',
-  path: '/sales-rep',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RegisterSchoolRoute = RegisterSchoolRouteImport.update({
-  id: '/register-school',
-  path: '/register-school',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ManagerRoute = ManagerRouteImport.update({
-  id: '/manager',
-  path: '/manager',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
-  id: '/forgot-password',
-  path: '/forgot-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ConsoleRoute = ConsoleRouteImport.update({
-  id: '/console',
-  path: '/console',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthRoute = AuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -113,144 +63,69 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const TeacherIndexRoute = TeacherIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => TeacherRoute,
+const ConsoleRoute = ConsoleRouteImport.update({
+  id: '/console',
+  path: '/console',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const StudentIndexRoute = StudentIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => StudentRoute,
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const SchoolIndexRoute = SchoolIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => SchoolRoute,
+const ManagerRoute = ManagerRouteImport.update({
+  id: '/manager',
+  path: '/manager',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const ManagerIndexRoute = ManagerIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => ManagerRoute,
+const RegisterSchoolRoute = RegisterSchoolRouteImport.update({
+  id: '/register-school',
+  path: '/register-school',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SalesRepRoute = SalesRepRouteImport.update({
+  id: '/sales-rep',
+  path: '/sales-rep',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SchoolRoute = SchoolRouteImport.update({
+  id: '/school',
+  path: '/school',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SetupSecurityRoute = SetupSecurityRouteImport.update({
+  id: '/setup-security',
+  path: '/setup-security',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StudentRoute = StudentRouteImport.update({
+  id: '/student',
+  path: '/student',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TeacherRoute = TeacherRouteImport.update({
+  id: '/teacher',
+  path: '/teacher',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AdminRoute,
 } as any)
-const TeacherQuizzesRoute = TeacherQuizzesRouteImport.update({
-  id: '/quizzes',
-  path: '/quizzes',
-  getParentRoute: () => TeacherRoute,
-} as any)
-const TeacherProjectsRoute = TeacherProjectsRouteImport.update({
-  id: '/projects',
-  path: '/projects',
-  getParentRoute: () => TeacherRoute,
-} as any)
-const TeacherAssignmentsRoute = TeacherAssignmentsRouteImport.update({
-  id: '/assignments',
-  path: '/assignments',
-  getParentRoute: () => TeacherRoute,
-} as any)
-const StudentQuizzesRoute = StudentQuizzesRouteImport.update({
-  id: '/quizzes',
-  path: '/quizzes',
-  getParentRoute: () => StudentRoute,
-} as any)
-const StudentProjectsRoute = StudentProjectsRouteImport.update({
-  id: '/projects',
-  path: '/projects',
-  getParentRoute: () => StudentRoute,
-} as any)
-const StudentAssignmentsRoute = StudentAssignmentsRouteImport.update({
-  id: '/assignments',
-  path: '/assignments',
-  getParentRoute: () => StudentRoute,
-} as any)
-const SettingsChangePasswordRoute = SettingsChangePasswordRouteImport.update({
-  id: '/settings/change-password',
-  path: '/settings/change-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SchoolCreateTeacherRoute = SchoolCreateTeacherRouteImport.update({
-  id: '/create-teacher',
-  path: '/create-teacher',
-  getParentRoute: () => SchoolRoute,
-} as any)
-const SchoolBulkStudentsRoute = SchoolBulkStudentsRouteImport.update({
-  id: '/bulk-students',
-  path: '/bulk-students',
-  getParentRoute: () => SchoolRoute,
-} as any)
-const SchoolAddStudentRoute = SchoolAddStudentRouteImport.update({
-  id: '/add-student',
-  path: '/add-student',
-  getParentRoute: () => SchoolRoute,
-} as any)
-const ManagerUsersRoute = ManagerUsersRouteImport.update({
-  id: '/users',
-  path: '/users',
-  getParentRoute: () => ManagerRoute,
-} as any)
-const ManagerSalesHierarchyRoute = ManagerSalesHierarchyRouteImport.update({
-  id: '/sales-hierarchy',
-  path: '/sales-hierarchy',
-  getParentRoute: () => ManagerRoute,
-} as any)
-const ManagerPendingSchoolsRoute = ManagerPendingSchoolsRouteImport.update({
-  id: '/pending-schools',
-  path: '/pending-schools',
-  getParentRoute: () => ManagerRoute,
-} as any)
-const ManagerOnboardSchoolRoute = ManagerOnboardSchoolRouteImport.update({
-  id: '/onboard-school',
-  path: '/onboard-school',
-  getParentRoute: () => ManagerRoute,
-} as any)
-const ManagerDirectoryRoute = ManagerDirectoryRouteImport.update({
-  id: '/directory',
-  path: '/directory',
-  getParentRoute: () => ManagerRoute,
-} as any)
-const ManagerCreateSalesRepRoute = ManagerCreateSalesRepRouteImport.update({
-  id: '/create-sales-rep',
-  path: '/create-sales-rep',
-  getParentRoute: () => ManagerRoute,
-} as any)
-const ManagerAuditLogsRoute = ManagerAuditLogsRouteImport.update({
+const AdminAuditLogsRoute = AdminAuditLogsRouteImport.update({
   id: '/audit-logs',
   path: '/audit-logs',
-  getParentRoute: () => ManagerRoute,
-} as any)
-const LearnSlugRoute = LearnSlugRouteImport.update({
-  id: '/learn/$slug',
-  path: '/learn/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminUsersRoute = AdminUsersRouteImport.update({
-  id: '/users',
-  path: '/users',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminSalesHierarchyRoute = AdminSalesHierarchyRouteImport.update({
-  id: '/sales-hierarchy',
-  path: '/sales-hierarchy',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminPendingSchoolsRoute = AdminPendingSchoolsRouteImport.update({
-  id: '/pending-schools',
-  path: '/pending-schools',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminDirectoryRoute = AdminDirectoryRouteImport.update({
-  id: '/directory',
-  path: '/directory',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminCreateSalesRepRoute = AdminCreateSalesRepRouteImport.update({
@@ -258,10 +133,135 @@ const AdminCreateSalesRepRoute = AdminCreateSalesRepRouteImport.update({
   path: '/create-sales-rep',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminAuditLogsRoute = AdminAuditLogsRouteImport.update({
+const AdminDirectoryRoute = AdminDirectoryRouteImport.update({
+  id: '/directory',
+  path: '/directory',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPendingSchoolsRoute = AdminPendingSchoolsRouteImport.update({
+  id: '/pending-schools',
+  path: '/pending-schools',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSalesHierarchyRoute = AdminSalesHierarchyRouteImport.update({
+  id: '/sales-hierarchy',
+  path: '/sales-hierarchy',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminUsersRoute = AdminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AdminRoute,
+} as any)
+const LearnSlugRoute = LearnSlugRouteImport.update({
+  id: '/learn/$slug',
+  path: '/learn/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ManagerIndexRoute = ManagerIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ManagerRoute,
+} as any)
+const ManagerAuditLogsRoute = ManagerAuditLogsRouteImport.update({
   id: '/audit-logs',
   path: '/audit-logs',
-  getParentRoute: () => AdminRoute,
+  getParentRoute: () => ManagerRoute,
+} as any)
+const ManagerCreateSalesRepRoute = ManagerCreateSalesRepRouteImport.update({
+  id: '/create-sales-rep',
+  path: '/create-sales-rep',
+  getParentRoute: () => ManagerRoute,
+} as any)
+const ManagerDirectoryRoute = ManagerDirectoryRouteImport.update({
+  id: '/directory',
+  path: '/directory',
+  getParentRoute: () => ManagerRoute,
+} as any)
+const ManagerOnboardSchoolRoute = ManagerOnboardSchoolRouteImport.update({
+  id: '/onboard-school',
+  path: '/onboard-school',
+  getParentRoute: () => ManagerRoute,
+} as any)
+const ManagerPendingSchoolsRoute = ManagerPendingSchoolsRouteImport.update({
+  id: '/pending-schools',
+  path: '/pending-schools',
+  getParentRoute: () => ManagerRoute,
+} as any)
+const ManagerSalesHierarchyRoute = ManagerSalesHierarchyRouteImport.update({
+  id: '/sales-hierarchy',
+  path: '/sales-hierarchy',
+  getParentRoute: () => ManagerRoute,
+} as any)
+const ManagerUsersRoute = ManagerUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => ManagerRoute,
+} as any)
+const SchoolIndexRoute = SchoolIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SchoolRoute,
+} as any)
+const SchoolAddStudentRoute = SchoolAddStudentRouteImport.update({
+  id: '/add-student',
+  path: '/add-student',
+  getParentRoute: () => SchoolRoute,
+} as any)
+const SchoolBulkStudentsRoute = SchoolBulkStudentsRouteImport.update({
+  id: '/bulk-students',
+  path: '/bulk-students',
+  getParentRoute: () => SchoolRoute,
+} as any)
+const SchoolCreateTeacherRoute = SchoolCreateTeacherRouteImport.update({
+  id: '/create-teacher',
+  path: '/create-teacher',
+  getParentRoute: () => SchoolRoute,
+} as any)
+const SettingsChangePasswordRoute = SettingsChangePasswordRouteImport.update({
+  id: '/settings/change-password',
+  path: '/settings/change-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StudentIndexRoute = StudentIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => StudentRoute,
+} as any)
+const StudentAssignmentsRoute = StudentAssignmentsRouteImport.update({
+  id: '/assignments',
+  path: '/assignments',
+  getParentRoute: () => StudentRoute,
+} as any)
+const StudentProjectsRoute = StudentProjectsRouteImport.update({
+  id: '/projects',
+  path: '/projects',
+  getParentRoute: () => StudentRoute,
+} as any)
+const StudentQuizzesRoute = StudentQuizzesRouteImport.update({
+  id: '/quizzes',
+  path: '/quizzes',
+  getParentRoute: () => StudentRoute,
+} as any)
+const TeacherIndexRoute = TeacherIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => TeacherRoute,
+} as any)
+const TeacherAssignmentsRoute = TeacherAssignmentsRouteImport.update({
+  id: '/assignments',
+  path: '/assignments',
+  getParentRoute: () => TeacherRoute,
+} as any)
+const TeacherProjectsRoute = TeacherProjectsRouteImport.update({
+  id: '/projects',
+  path: '/projects',
+  getParentRoute: () => TeacherRoute,
+} as any)
+const TeacherQuizzesRoute = TeacherQuizzesRouteImport.update({
+  id: '/quizzes',
+  path: '/quizzes',
+  getParentRoute: () => TeacherRoute,
 } as any)
 const ApiPublicSchoolRegistrationsRoute =
   ApiPublicSchoolRegistrationsRouteImport.update({
@@ -555,81 +555,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/teacher': {
-      id: '/teacher'
-      path: '/teacher'
-      fullPath: '/teacher'
-      preLoaderRoute: typeof TeacherRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/student': {
-      id: '/student'
-      path: '/student'
-      fullPath: '/student'
-      preLoaderRoute: typeof StudentRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/setup-security': {
-      id: '/setup-security'
-      path: '/setup-security'
-      fullPath: '/setup-security'
-      preLoaderRoute: typeof SetupSecurityRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/school': {
-      id: '/school'
-      path: '/school'
-      fullPath: '/school'
-      preLoaderRoute: typeof SchoolRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sales-rep': {
-      id: '/sales-rep'
-      path: '/sales-rep'
-      fullPath: '/sales-rep'
-      preLoaderRoute: typeof SalesRepRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/register-school': {
-      id: '/register-school'
-      path: '/register-school'
-      fullPath: '/register-school'
-      preLoaderRoute: typeof RegisterSchoolRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/manager': {
-      id: '/manager'
-      path: '/manager'
-      fullPath: '/manager'
-      preLoaderRoute: typeof ManagerRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/forgot-password': {
-      id: '/forgot-password'
-      path: '/forgot-password'
-      fullPath: '/forgot-password'
-      preLoaderRoute: typeof ForgotPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/console': {
-      id: '/console'
-      path: '/console'
-      fullPath: '/console'
-      preLoaderRoute: typeof ConsoleRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -639,40 +569,82 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/teacher/': {
-      id: '/teacher/'
-      path: '/'
-      fullPath: '/teacher/'
-      preLoaderRoute: typeof TeacherIndexRouteImport
-      parentRoute: typeof TeacherRoute
+    '/console': {
+      id: '/console'
+      path: '/console'
+      fullPath: '/console'
+      preLoaderRoute: typeof ConsoleRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/student/': {
-      id: '/student/'
-      path: '/'
-      fullPath: '/student/'
-      preLoaderRoute: typeof StudentIndexRouteImport
-      parentRoute: typeof StudentRoute
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/school/': {
-      id: '/school/'
-      path: '/'
-      fullPath: '/school/'
-      preLoaderRoute: typeof SchoolIndexRouteImport
-      parentRoute: typeof SchoolRoute
+    '/manager': {
+      id: '/manager'
+      path: '/manager'
+      fullPath: '/manager'
+      preLoaderRoute: typeof ManagerRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/manager/': {
-      id: '/manager/'
-      path: '/'
-      fullPath: '/manager/'
-      preLoaderRoute: typeof ManagerIndexRouteImport
-      parentRoute: typeof ManagerRoute
+    '/register-school': {
+      id: '/register-school'
+      path: '/register-school'
+      fullPath: '/register-school'
+      preLoaderRoute: typeof RegisterSchoolRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sales-rep': {
+      id: '/sales-rep'
+      path: '/sales-rep'
+      fullPath: '/sales-rep'
+      preLoaderRoute: typeof SalesRepRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/school': {
+      id: '/school'
+      path: '/school'
+      fullPath: '/school'
+      preLoaderRoute: typeof SchoolRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/setup-security': {
+      id: '/setup-security'
+      path: '/setup-security'
+      fullPath: '/setup-security'
+      preLoaderRoute: typeof SetupSecurityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/student': {
+      id: '/student'
+      path: '/student'
+      fullPath: '/student'
+      preLoaderRoute: typeof StudentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/teacher': {
+      id: '/teacher'
+      path: '/teacher'
+      fullPath: '/teacher'
+      preLoaderRoute: typeof TeacherRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/admin/': {
       id: '/admin/'
@@ -681,158 +653,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/teacher/quizzes': {
-      id: '/teacher/quizzes'
-      path: '/quizzes'
-      fullPath: '/teacher/quizzes'
-      preLoaderRoute: typeof TeacherQuizzesRouteImport
-      parentRoute: typeof TeacherRoute
-    }
-    '/teacher/projects': {
-      id: '/teacher/projects'
-      path: '/projects'
-      fullPath: '/teacher/projects'
-      preLoaderRoute: typeof TeacherProjectsRouteImport
-      parentRoute: typeof TeacherRoute
-    }
-    '/teacher/assignments': {
-      id: '/teacher/assignments'
-      path: '/assignments'
-      fullPath: '/teacher/assignments'
-      preLoaderRoute: typeof TeacherAssignmentsRouteImport
-      parentRoute: typeof TeacherRoute
-    }
-    '/student/quizzes': {
-      id: '/student/quizzes'
-      path: '/quizzes'
-      fullPath: '/student/quizzes'
-      preLoaderRoute: typeof StudentQuizzesRouteImport
-      parentRoute: typeof StudentRoute
-    }
-    '/student/projects': {
-      id: '/student/projects'
-      path: '/projects'
-      fullPath: '/student/projects'
-      preLoaderRoute: typeof StudentProjectsRouteImport
-      parentRoute: typeof StudentRoute
-    }
-    '/student/assignments': {
-      id: '/student/assignments'
-      path: '/assignments'
-      fullPath: '/student/assignments'
-      preLoaderRoute: typeof StudentAssignmentsRouteImport
-      parentRoute: typeof StudentRoute
-    }
-    '/settings/change-password': {
-      id: '/settings/change-password'
-      path: '/settings/change-password'
-      fullPath: '/settings/change-password'
-      preLoaderRoute: typeof SettingsChangePasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/school/create-teacher': {
-      id: '/school/create-teacher'
-      path: '/create-teacher'
-      fullPath: '/school/create-teacher'
-      preLoaderRoute: typeof SchoolCreateTeacherRouteImport
-      parentRoute: typeof SchoolRoute
-    }
-    '/school/bulk-students': {
-      id: '/school/bulk-students'
-      path: '/bulk-students'
-      fullPath: '/school/bulk-students'
-      preLoaderRoute: typeof SchoolBulkStudentsRouteImport
-      parentRoute: typeof SchoolRoute
-    }
-    '/school/add-student': {
-      id: '/school/add-student'
-      path: '/add-student'
-      fullPath: '/school/add-student'
-      preLoaderRoute: typeof SchoolAddStudentRouteImport
-      parentRoute: typeof SchoolRoute
-    }
-    '/manager/users': {
-      id: '/manager/users'
-      path: '/users'
-      fullPath: '/manager/users'
-      preLoaderRoute: typeof ManagerUsersRouteImport
-      parentRoute: typeof ManagerRoute
-    }
-    '/manager/sales-hierarchy': {
-      id: '/manager/sales-hierarchy'
-      path: '/sales-hierarchy'
-      fullPath: '/manager/sales-hierarchy'
-      preLoaderRoute: typeof ManagerSalesHierarchyRouteImport
-      parentRoute: typeof ManagerRoute
-    }
-    '/manager/pending-schools': {
-      id: '/manager/pending-schools'
-      path: '/pending-schools'
-      fullPath: '/manager/pending-schools'
-      preLoaderRoute: typeof ManagerPendingSchoolsRouteImport
-      parentRoute: typeof ManagerRoute
-    }
-    '/manager/onboard-school': {
-      id: '/manager/onboard-school'
-      path: '/onboard-school'
-      fullPath: '/manager/onboard-school'
-      preLoaderRoute: typeof ManagerOnboardSchoolRouteImport
-      parentRoute: typeof ManagerRoute
-    }
-    '/manager/directory': {
-      id: '/manager/directory'
-      path: '/directory'
-      fullPath: '/manager/directory'
-      preLoaderRoute: typeof ManagerDirectoryRouteImport
-      parentRoute: typeof ManagerRoute
-    }
-    '/manager/create-sales-rep': {
-      id: '/manager/create-sales-rep'
-      path: '/create-sales-rep'
-      fullPath: '/manager/create-sales-rep'
-      preLoaderRoute: typeof ManagerCreateSalesRepRouteImport
-      parentRoute: typeof ManagerRoute
-    }
-    '/manager/audit-logs': {
-      id: '/manager/audit-logs'
+    '/admin/audit-logs': {
+      id: '/admin/audit-logs'
       path: '/audit-logs'
-      fullPath: '/manager/audit-logs'
-      preLoaderRoute: typeof ManagerAuditLogsRouteImport
-      parentRoute: typeof ManagerRoute
-    }
-    '/learn/$slug': {
-      id: '/learn/$slug'
-      path: '/learn/$slug'
-      fullPath: '/learn/$slug'
-      preLoaderRoute: typeof LearnSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/users': {
-      id: '/admin/users'
-      path: '/users'
-      fullPath: '/admin/users'
-      preLoaderRoute: typeof AdminUsersRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/sales-hierarchy': {
-      id: '/admin/sales-hierarchy'
-      path: '/sales-hierarchy'
-      fullPath: '/admin/sales-hierarchy'
-      preLoaderRoute: typeof AdminSalesHierarchyRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/pending-schools': {
-      id: '/admin/pending-schools'
-      path: '/pending-schools'
-      fullPath: '/admin/pending-schools'
-      preLoaderRoute: typeof AdminPendingSchoolsRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/directory': {
-      id: '/admin/directory'
-      path: '/directory'
-      fullPath: '/admin/directory'
-      preLoaderRoute: typeof AdminDirectoryRouteImport
+      fullPath: '/admin/audit-logs'
+      preLoaderRoute: typeof AdminAuditLogsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/create-sales-rep': {
@@ -842,12 +667,187 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminCreateSalesRepRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/audit-logs': {
-      id: '/admin/audit-logs'
-      path: '/audit-logs'
-      fullPath: '/admin/audit-logs'
-      preLoaderRoute: typeof AdminAuditLogsRouteImport
+    '/admin/directory': {
+      id: '/admin/directory'
+      path: '/directory'
+      fullPath: '/admin/directory'
+      preLoaderRoute: typeof AdminDirectoryRouteImport
       parentRoute: typeof AdminRoute
+    }
+    '/admin/pending-schools': {
+      id: '/admin/pending-schools'
+      path: '/pending-schools'
+      fullPath: '/admin/pending-schools'
+      preLoaderRoute: typeof AdminPendingSchoolsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/sales-hierarchy': {
+      id: '/admin/sales-hierarchy'
+      path: '/sales-hierarchy'
+      fullPath: '/admin/sales-hierarchy'
+      preLoaderRoute: typeof AdminSalesHierarchyRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/users': {
+      id: '/admin/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AdminUsersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/learn/$slug': {
+      id: '/learn/$slug'
+      path: '/learn/$slug'
+      fullPath: '/learn/$slug'
+      preLoaderRoute: typeof LearnSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/manager/': {
+      id: '/manager/'
+      path: '/'
+      fullPath: '/manager/'
+      preLoaderRoute: typeof ManagerIndexRouteImport
+      parentRoute: typeof ManagerRoute
+    }
+    '/manager/audit-logs': {
+      id: '/manager/audit-logs'
+      path: '/audit-logs'
+      fullPath: '/manager/audit-logs'
+      preLoaderRoute: typeof ManagerAuditLogsRouteImport
+      parentRoute: typeof ManagerRoute
+    }
+    '/manager/create-sales-rep': {
+      id: '/manager/create-sales-rep'
+      path: '/create-sales-rep'
+      fullPath: '/manager/create-sales-rep'
+      preLoaderRoute: typeof ManagerCreateSalesRepRouteImport
+      parentRoute: typeof ManagerRoute
+    }
+    '/manager/directory': {
+      id: '/manager/directory'
+      path: '/directory'
+      fullPath: '/manager/directory'
+      preLoaderRoute: typeof ManagerDirectoryRouteImport
+      parentRoute: typeof ManagerRoute
+    }
+    '/manager/onboard-school': {
+      id: '/manager/onboard-school'
+      path: '/onboard-school'
+      fullPath: '/manager/onboard-school'
+      preLoaderRoute: typeof ManagerOnboardSchoolRouteImport
+      parentRoute: typeof ManagerRoute
+    }
+    '/manager/pending-schools': {
+      id: '/manager/pending-schools'
+      path: '/pending-schools'
+      fullPath: '/manager/pending-schools'
+      preLoaderRoute: typeof ManagerPendingSchoolsRouteImport
+      parentRoute: typeof ManagerRoute
+    }
+    '/manager/sales-hierarchy': {
+      id: '/manager/sales-hierarchy'
+      path: '/sales-hierarchy'
+      fullPath: '/manager/sales-hierarchy'
+      preLoaderRoute: typeof ManagerSalesHierarchyRouteImport
+      parentRoute: typeof ManagerRoute
+    }
+    '/manager/users': {
+      id: '/manager/users'
+      path: '/users'
+      fullPath: '/manager/users'
+      preLoaderRoute: typeof ManagerUsersRouteImport
+      parentRoute: typeof ManagerRoute
+    }
+    '/school/': {
+      id: '/school/'
+      path: '/'
+      fullPath: '/school/'
+      preLoaderRoute: typeof SchoolIndexRouteImport
+      parentRoute: typeof SchoolRoute
+    }
+    '/school/add-student': {
+      id: '/school/add-student'
+      path: '/add-student'
+      fullPath: '/school/add-student'
+      preLoaderRoute: typeof SchoolAddStudentRouteImport
+      parentRoute: typeof SchoolRoute
+    }
+    '/school/bulk-students': {
+      id: '/school/bulk-students'
+      path: '/bulk-students'
+      fullPath: '/school/bulk-students'
+      preLoaderRoute: typeof SchoolBulkStudentsRouteImport
+      parentRoute: typeof SchoolRoute
+    }
+    '/school/create-teacher': {
+      id: '/school/create-teacher'
+      path: '/create-teacher'
+      fullPath: '/school/create-teacher'
+      preLoaderRoute: typeof SchoolCreateTeacherRouteImport
+      parentRoute: typeof SchoolRoute
+    }
+    '/settings/change-password': {
+      id: '/settings/change-password'
+      path: '/settings/change-password'
+      fullPath: '/settings/change-password'
+      preLoaderRoute: typeof SettingsChangePasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/student/': {
+      id: '/student/'
+      path: '/'
+      fullPath: '/student/'
+      preLoaderRoute: typeof StudentIndexRouteImport
+      parentRoute: typeof StudentRoute
+    }
+    '/student/assignments': {
+      id: '/student/assignments'
+      path: '/assignments'
+      fullPath: '/student/assignments'
+      preLoaderRoute: typeof StudentAssignmentsRouteImport
+      parentRoute: typeof StudentRoute
+    }
+    '/student/projects': {
+      id: '/student/projects'
+      path: '/projects'
+      fullPath: '/student/projects'
+      preLoaderRoute: typeof StudentProjectsRouteImport
+      parentRoute: typeof StudentRoute
+    }
+    '/student/quizzes': {
+      id: '/student/quizzes'
+      path: '/quizzes'
+      fullPath: '/student/quizzes'
+      preLoaderRoute: typeof StudentQuizzesRouteImport
+      parentRoute: typeof StudentRoute
+    }
+    '/teacher/': {
+      id: '/teacher/'
+      path: '/'
+      fullPath: '/teacher/'
+      preLoaderRoute: typeof TeacherIndexRouteImport
+      parentRoute: typeof TeacherRoute
+    }
+    '/teacher/assignments': {
+      id: '/teacher/assignments'
+      path: '/assignments'
+      fullPath: '/teacher/assignments'
+      preLoaderRoute: typeof TeacherAssignmentsRouteImport
+      parentRoute: typeof TeacherRoute
+    }
+    '/teacher/projects': {
+      id: '/teacher/projects'
+      path: '/projects'
+      fullPath: '/teacher/projects'
+      preLoaderRoute: typeof TeacherProjectsRouteImport
+      parentRoute: typeof TeacherRoute
+    }
+    '/teacher/quizzes': {
+      id: '/teacher/quizzes'
+      path: '/quizzes'
+      fullPath: '/teacher/quizzes'
+      preLoaderRoute: typeof TeacherQuizzesRouteImport
+      parentRoute: typeof TeacherRoute
     }
     '/api/public/school-registrations': {
       id: '/api/public/school-registrations'
