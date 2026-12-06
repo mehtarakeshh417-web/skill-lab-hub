@@ -76,19 +76,22 @@ function StatusBadge({ status }: { status: ProjectStatus }) {
   return <Badge variant="outline" className={`rounded-full px-3 py-1 text-xs font-semibold ${meta.className}`}>{meta.label}</Badge>;
 }
 
+type RosterSection = { class_name: string; section: string };
 function TeacherProjectsPage() {
   const { submission: focusSubmission } = Route.useSearch();
   const load = useServerFn(listTeacherProjects);
   const [projects, setProjects] = useState<Project[]>([]);
   const [roster, setRoster] = useState<Student[]>([]);
+  const [rosterSections, setRosterSections] = useState<RosterSection[]>([]);
   const [loading, setLoading] = useState(true);
   const [openReview, setOpenReview] = useState<string | null>(focusSubmission ?? null);
 
   async function refresh() {
     try {
-      const res = (await load()) as { projects: Project[]; roster: Student[] };
+      const res = (await load()) as { projects: Project[]; roster: Student[]; sections?: RosterSection[] };
       setProjects(res.projects ?? []);
       setRoster(res.roster ?? []);
+      setRosterSections(res.sections ?? []);
     } catch (e) {
       toast.error("We couldn't load your projects", { description: friendlyError(e) });
     } finally {
@@ -122,7 +125,7 @@ function TeacherProjectsPage() {
             Assign technology projects, follow every student's progress and evaluate their work.
           </p>
         </div>
-        <CreateProjectDialog roster={roster} onCreated={refresh} />
+        <CreateProjectDialog roster={roster} rosterSections={rosterSections} onCreated={refresh} />
       </div>
 
       <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -459,7 +462,7 @@ function ReviewDialog({
   );
 }
 
-function CreateProjectDialog({ roster, onCreated }: { roster: Student[]; onCreated: () => void }) {
+function CreateProjectDialog({ roster, rosterSections, onCreated }: { roster: Student[]; rosterSections: RosterSection[]; onCreated: () => void }) {
   const create = useServerFn(createProject);
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -478,12 +481,12 @@ function CreateProjectDialog({ roster, onCreated }: { roster: Student[]; onCreat
   const [selected, setSelected] = useState<string[]>([]);
 
   const classes = useMemo(
-    () => Array.from(new Set(roster.map((s) => s.class_name).filter(Boolean) as string[])).sort(),
-    [roster],
+    () => Array.from(new Set([...rosterSections.map((s) => s.class_name), ...roster.map((s) => s.class_name)].filter(Boolean) as string[])).sort(),
+    [roster, rosterSections],
   );
   const sections = useMemo(
-    () => Array.from(new Set(roster.filter((s) => !className || s.class_name === className).map((s) => s.section).filter(Boolean) as string[])).sort(),
-    [roster, className],
+    () => Array.from(new Set([...rosterSections, ...roster].filter((s) => !className || s.class_name === className).map((s) => s.section).filter(Boolean) as string[])).sort(),
+    [roster, rosterSections, className],
   );
   useEffect(() => { if (!className && classes.length > 0) setClassName(classes[0]); }, [classes, className]);
 

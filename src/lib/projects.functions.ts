@@ -49,7 +49,7 @@ export const createProject = createServerFn({ method: "POST" })
     const teacher = await getTeacherForUser(context.supabase, context.userId);
     const db = await admin();
 
-    const students = await resolveTargetStudents(teacher.school_id, data.target);
+    const students = await resolveTargetStudents(teacher.school_id, data.target, teacher);
     if (students.length === 0) throw new Error("No students match the selected audience.");
 
     const insert = await db
@@ -107,7 +107,7 @@ export const listTeacherProjects = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { getTeacherForUser } = await import("./learning.server");
-    const { admin, signFiles, studentDirectory } = await import("./projects.server");
+    const { admin, signFiles } = await import("./projects.server");
     const teacher = await getTeacherForUser(context.supabase, context.userId);
     const db = await admin();
 
@@ -121,7 +121,8 @@ export const listTeacherProjects = createServerFn({ method: "GET" })
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
 
-    const roster = await studentDirectory(teacher.school_id);
+    const { teacherRoster } = await import("./learning.server");
+    const { students: roster, sections } = await teacherRoster(teacher);
 
     const projects: any[] = [];
     for (const p of data ?? []) {
@@ -145,7 +146,7 @@ export const listTeacherProjects = createServerFn({ method: "GET" })
       }
       projects.push({ ...p, audience: targeted, submissions: subs });
     }
-    return { projects, roster };
+    return { projects, roster, sections };
   });
 
 // ── Student: my projects ─────────────────────────────────────────────────────

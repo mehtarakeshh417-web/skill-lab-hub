@@ -88,6 +88,7 @@ type AssignmentRow = {
   questions: QuestionRow[]; audience: StudentRow[]; attempts: AttemptRow[]; analytics: Analytics;
 };
 
+type RosterSection = { class_name: string; section: string };
 function fmt(dt: string | null) {
   return dt ? new Date(dt).toLocaleString() : "—";
 }
@@ -97,14 +98,16 @@ function TeacherAssignmentsPage() {
   const load = useServerFn(listTeacherObjectiveAssignments);
   const [assignments, setAssignments] = useState<AssignmentRow[]>([]);
   const [roster, setRoster] = useState<StudentRow[]>([]);
+  const [rosterSections, setRosterSections] = useState<RosterSection[]>([]);
   const [loading, setLoading] = useState(true);
   const [reviewAttempt, setReviewAttempt] = useState<{ assignment: AssignmentRow; attempt: AttemptRow } | null>(null);
 
   async function refresh() {
     try {
-      const res = (await load()) as unknown as { assignments: AssignmentRow[]; roster: StudentRow[] };
+      const res = (await load()) as unknown as { assignments: AssignmentRow[]; roster: StudentRow[]; sections?: RosterSection[] };
       setAssignments(res.assignments ?? []);
       setRoster(res.roster ?? []);
+      setRosterSections(res.sections ?? []);
       return res.assignments ?? [];
     } catch (e) {
       toast.error("We couldn't load your assignments", { description: friendlyError(e) });
@@ -151,7 +154,7 @@ function TeacherAssignmentsPage() {
             Build objective assignments, auto-score every attempt, review marks and publish results.
           </p>
         </div>
-        <CreateAssignmentDialog roster={roster} onCreated={refresh} />
+        <CreateAssignmentDialog roster={roster} rosterSections={rosterSections} onCreated={refresh} />
       </div>
 
       <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -519,7 +522,7 @@ function ReviewDialog({
   );
 }
 
-function CreateAssignmentDialog({ roster, onCreated }: { roster: StudentRow[]; onCreated: () => void }) {
+function CreateAssignmentDialog({ roster, rosterSections, onCreated }: { roster: StudentRow[]; rosterSections: RosterSection[]; onCreated: () => void }) {
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -544,15 +547,15 @@ function CreateAssignmentDialog({ roster, onCreated }: { roster: StudentRow[]; o
   const doCreate = useServerFn(createObjectiveAssignment);
 
   const classes = useMemo(
-    () => Array.from(new Set(roster.map((s) => s.class_name).filter(Boolean))) as string[],
-    [roster],
+    () => Array.from(new Set([...rosterSections.map((s) => s.class_name), ...roster.map((s) => s.class_name)].filter(Boolean))) as string[],
+    [roster, rosterSections],
   );
   const sections = useMemo(
     () =>
       Array.from(
-        new Set(roster.filter((s) => !targetClass || s.class_name === targetClass).map((s) => s.section).filter(Boolean)),
+        new Set([...rosterSections, ...roster].filter((s) => !targetClass || s.class_name === targetClass).map((s) => s.section).filter(Boolean)),
       ) as string[],
-    [roster, targetClass],
+    [roster, rosterSections, targetClass],
   );
   const totalMarks = questions.reduce((sum, q) => sum + (Number(q.marks) || 0), 0);
 
