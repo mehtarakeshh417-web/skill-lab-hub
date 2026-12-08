@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, useCallback, useRef, type DragEvent } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { AppShell } from "@/components/app-shell";
 import { ProjectsWidget } from "@/components/projects-widget";
@@ -18,7 +18,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
 import { StudentLoginDetailsButton } from "@/components/student-login-details";
 import { useAuth } from "@/lib/auth";
-import { listMockAccounts, registerMockAccount, subscribeMockAccounts, type MockAccount } from "@/lib/mock-auth";
+import { listMockAccounts, removeMockAccount, subscribeMockAccounts, type MockAccount } from "@/lib/mock-auth";
+import { createStudentsAsTeacher, getMyStudentsCredentials } from "@/lib/students.functions";
 import { getMyTeacherWorkspace } from "@/lib/classes.functions";
 import { toast } from "sonner";
 import {
@@ -114,7 +115,7 @@ function TeacherWorkspace() {
       schoolCode,
       classSection: [s.className, s.section].filter(Boolean).join(" - "),
       databaseId: s.id,
-      meta: { admissionId: s.rollNumber, allocationSource: s.allocationSource },
+      meta: { admissionId: s.rollNumber, grade: s.className, section: s.section, allocationSource: s.allocationSource },
     } as MockAccount));
     const mock = accounts.filter(
       (a) =>
@@ -230,6 +231,7 @@ function TeacherWorkspace() {
               teacherId={me?.teacherId || teacherUsername.toUpperCase()}
               teacherName={me?.fullName || "Lead Instructor"}
               students={myStudents}
+              sections={mySections}
             />
           </TabsContent>
 
@@ -715,37 +717,82 @@ function EvaluationPanel({ sub, task, onGrade }: { sub: Submission; task: Task; 
 // ─────────────────────────────────────────────────────────────────────────────
 // Student roster — manual + bulk
 // ─────────────────────────────────────────────────────────────────────────────
+type RosterSectionOption = { id: string; className: string; sectionName: string };
+type CreatedLogin = { fullName: string; className: string; section: string; username: string; generatedPassword: string };
+
 function StudentRoster({
-  schoolCode, teacherUsername, teacherId, teacherName, students,
+  students, sections,
 }: {
   schoolCode: string; teacherUsername: string; teacherId: string; teacherName: string; students: MockAccount[];
+  sections: RosterSectionOption[];
 }) {
   const [open, setOpen] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState<MockAccount | null>(null);
+  const [createdLogins, setCreatedLogins] = useState<CreatedLogin[]>([]);
+  const [saving, setSaving] = useState(false);
+  const queryClient = useQueryClient();
+  const createFn = useServerFn(createStudentsAsTeacher);
+  const credsFn = useServerFn(getMyStudentsCredentials);
 
-  const generateLoginId = (name: string) => {
-    const seed = name.trim().toLowerCase().replace(/[^a-z0-9\s.]/g, "").replace(/\s+/g, ".").replace(/\.+/g, ".").replace(/^\.|\.$/g, "").slice(0, 24) || "student";
-    return `${seed}${1000 + Math.floor(Math.random() * 9000)}`;
+  // Students created by the old dashboard exist only in this browser and cannot sign in.
+  const localOnly = students.filter((s) => !s.databaseId);
+  const saved = students.filter((s) => s.databaseId);
+
+  const addStudents = async (
+    list: Array<{ name: string; cls: string; section: string; roll: string }>,
+  ): Promise<{ ok: boolean; created: CreatedLogin[] }> => {
+    if (list.length === 0) return { ok: false, created: [] };
+    setSaving(true);
+    try {
+      const res = await createFn({
+        data: {
+          students: list.map((s) => ({
+            fullName: s.name,
+            className: s.cls,
+            section: s.section,
+            ...(s.roll ? { rollNumber: s.roll } : {}),
+          })),
+        },
+      });
+      await queryClient.invalidateQueries({ queryKey: ["teacher-workspace"] });
+      if (res.errors.length) {
+        const first = res.errors[0];
+        toast.error(`${res.errors.length} student(s) could not be added`, {
+          description: first ? `Row ${first.row}: ${first.message}` : undefined,
+        });
+      }
+      const created = res.created.map((c) => ({
+        fullName: c.fullName, className: c.className, section: c.section,
+        username: c.username, generatedPassword: c.generatedPassword,
+      }));
+      if (created.length) {
+        toast.success(`${created.length} student(s) added`);
+        setCreatedLogins(created);
+      }
+      return { ok: res.errors.length === 0, created };
+    } catch (e) {
+      toast.error("We couldn't add the students", { description: e instanceof Error ? e.message : "Please try again." });
+      return { ok: false, created: [] };
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const addStudent = (s: { name: string; cls: string; section: string; roll: string }) => {
-    const loginId = generateLoginId(s.name);
-    const res = registerMockAccount({
-      username: loginId,
-      password: `${loginId}123`,
-      role: "student",
-      fullName: s.name,
-      email: `${loginId}@avartan.app`,
-      schoolCode,
-      schoolName: undefined,
-      teacherId,
-      teacherName,
-      classSection: `${s.cls}-${s.section}`,
-      meta: { admissionId: s.roll, grade: s.cls, section: s.section, createdBy: teacherUsername },
+  const saveLocalToPortal = async () => {
+    const list = localOnly.map((s) => {
+      const [c, sec] = (s.classSection ?? "").split("-");
+      return {
+        name: s.fullName,
+        cls: s.meta?.grade || (c ?? "").trim(),
+        section: s.meta?.section || (sec ?? "").trim(),
+        roll: s.meta?.admissionId || "",
+      };
     });
-    if (!res.ok) { toast.error("We couldn't add this student", { description: res.reason || "Please check the details and try again." }); return false; }
-    toast.success(`Added ${s.name} · login: ${loginId} / ${loginId}123`);
-    return true;
+    const res = await addStudents(list);
+    const createdNames = new Set(res.created.map((c) => c.fullName.trim().toLowerCase()));
+    localOnly.forEach((s) => {
+      if (createdNames.has(s.fullName.trim().toLowerCase())) removeMockAccount(s.username);
+    });
   };
 
   const onDrop = (e: DragEvent<HTMLDivElement>) => {
@@ -759,63 +806,61 @@ function StudentRoster({
     const reader = new FileReader();
     reader.onload = () => {
       const text = String(reader.result || "");
-      const lines = text.split(/\r?\n/).filter(Boolean);
-      let added = 0;
-      // Skip header if non-numeric in roll column
+      const lines = text.split(/\r?\n/).filter((l) => l.trim());
       const startIdx = lines[0]?.toLowerCase().includes("name") ? 1 : 0;
+      const list: Array<{ name: string; cls: string; section: string; roll: string }> = [];
       for (let i = startIdx; i < lines.length; i++) {
-        const [name, cls, section, roll] = lines[i].split(",").map((x) => x?.trim());
+        const [name, cls, section, roll] = (lines[i] ?? "").split(",").map((x) => x?.trim() ?? "");
         if (!name) continue;
-        const ok = addStudent({ name, cls: cls || "Class 6", section: section || "A", roll: roll || `R${i}` });
-        if (ok) added++;
+        list.push({ name, cls: cls || "", section: section || "", roll: roll || "" });
       }
-      toast.success(`Bulk upload complete · ${added} student(s) added`);
+      if (list.length === 0) { toast.error("No students found in the file"); return; }
+      void addStudents(list);
     };
     reader.readAsText(file);
   };
 
-  const downloadTemplate = () => {
-    const csv = [
-      "name,class,section,roll",
-      "Aarav Sharma,Class 6,A,R001",
-      "Isha Patel,Class 6,A,R002",
-    ].join("\n");
+  const downloadFile = (name: string, csv: string) => {
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "students-bulk-upload-template.csv";
+    a.download = name;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
   };
 
-  const uploadInputRef = useRef<HTMLInputElement>(null);
+  const downloadTemplate = () => {
+    const first = sections[0];
+    const cls = first?.className ?? "Class 6";
+    const sec = first?.sectionName ?? "A";
+    downloadFile(
+      "students-bulk-upload-template.csv",
+      ["name,class,section,roll", `Aarav Sharma,${cls},${sec},R001`, `Isha Patel,${cls},${sec},R002`].join("\n"),
+    );
+  };
 
-  const downloadCredentialsCsv = () => {
-    if (students.length === 0) {
-      toast.error("No students to export", { description: "Add students to the roster first." });
-      return;
+  const uploadInputRef = useRef<HTMLInputElement>(null);
+  const q = (v: string) => `"${v.replace(/"/g, '""')}"`;
+
+  const downloadCredentialsCsv = async () => {
+    try {
+      const rows = await credsFn();
+      if (rows.length === 0) {
+        toast.error("No students to export", { description: "Add students to your classes first." });
+        return;
+      }
+      const header = "Full Name,Class,Section,Roll Number,Username,Password,Email";
+      const body = rows.map((s) =>
+        [s.fullName, s.className, s.section, s.rollNumber, s.username, s.password || "(reset required)", s.email].map(q).join(","),
+      );
+      downloadFile("student-login-credentials.csv", [header, ...body].join("\n"));
+      toast.success("Credentials downloaded", { description: `${rows.length} student record(s) exported.` });
+    } catch (e) {
+      toast.error("Could not download credentials", { description: e instanceof Error ? e.message : "Please try again." });
     }
-    const header = "Full Name,Class,Section,Roll Number,Username,Password,Email";
-    const rows = students.map((s) => {
-      const grade = s.meta?.grade || "";
-      const section = s.meta?.section || "";
-      const roll = s.meta?.admissionId || "";
-      return `"${s.fullName}","${grade}","${section}","${roll}","${s.username}","${s.password}","${s.email}"`;
-    });
-    const csv = [header, ...rows].join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "student-login-credentials.csv";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    toast.success("Credentials downloaded", { description: `${students.length} student record(s) exported.` });
   };
 
   return (
@@ -823,16 +868,16 @@ function StudentRoster({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="font-display text-lg font-semibold">Student Roster</div>
-          <div className="text-xs text-muted-foreground">{students.length} student(s) mapped to you</div>
+          <div className="text-xs text-muted-foreground">{saved.length} student(s) mapped to you</div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="soft" onClick={downloadCredentialsCsv}>
+          <Button variant="soft" onClick={() => void downloadCredentialsCsv()}>
             <Download className="h-4 w-4 mr-1.5" />Download Credentials
           </Button>
           <Button variant="soft" onClick={downloadTemplate}>
             <Download className="h-4 w-4 mr-1.5" />Download Template
           </Button>
-          <Button variant="soft" onClick={() => uploadInputRef.current?.click()}>
+          <Button variant="soft" disabled={saving || sections.length === 0} onClick={() => uploadInputRef.current?.click()}>
             <Upload className="h-4 w-4 mr-1.5" />Upload CSV
           </Button>
           <input
@@ -847,11 +892,33 @@ function StudentRoster({
             }}
           />
           <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild><Button><Plus className="h-4 w-4 mr-1.5" />Manual Entry</Button></DialogTrigger>
-            <ManualStudentDialog onSubmit={(s) => { if (addStudent(s)) setOpen(false); }} />
+            <DialogTrigger asChild><Button disabled={sections.length === 0}><Plus className="h-4 w-4 mr-1.5" />Manual Entry</Button></DialogTrigger>
+            <ManualStudentDialog
+              sections={sections}
+              saving={saving}
+              onSubmit={async (s) => { const r = await addStudents([s]); if (r.ok) setOpen(false); }}
+            />
           </Dialog>
         </div>
       </div>
+
+      {localOnly.length > 0 ? (
+        <div role="alert" className="rounded-2xl border border-amber-400/40 bg-amber-500/10 p-4 text-sm">
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="h-5 w-5 shrink-0 text-amber-500" />
+            <div className="min-w-0 flex-1 space-y-2">
+              <div className="font-semibold">{localOnly.length} student(s) are saved only on this device</div>
+              <p className="text-muted-foreground">
+                These students were added earlier and cannot sign in or receive assignments and projects yet.
+                Save them to the portal to give them real logins (new usernames and passwords are generated).
+              </p>
+              <Button size="sm" disabled={saving} onClick={() => void saveLocalToPortal()}>
+                Save these students to the portal
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       <div
         onDragOver={(e) => e.preventDefault()}
@@ -860,7 +927,9 @@ function StudentRoster({
       >
         <Upload className="h-6 w-6 mx-auto text-muted-foreground" />
         <div className="mt-2 text-sm">Drag & drop a CSV here to bulk-add students</div>
-        <div className="text-xs text-muted-foreground mt-1">Header: <code>name,class,section,roll</code> · a username and password are generated automatically for each student</div>
+        <div className="text-xs text-muted-foreground mt-1">
+          Header: <code>name,class,section,roll</code> · class and section must be one of your classes · a username and password are generated automatically
+        </div>
       </div>
 
       <Card className="backdrop-blur bg-card/60 border-border/60">
@@ -872,20 +941,16 @@ function StudentRoster({
             <div className="divide-y divide-border/60">
               {students.map((s) => (
                 <div key={s.username} className="py-2.5 flex items-center justify-between text-sm group">
-                  <div
-                    className="cursor-pointer"
-                    onClick={() => setSelectedStudent(s)}
-                  >
+                  <div className="cursor-pointer" onClick={() => setSelectedStudent(s)}>
                     <div className="font-medium group-hover:text-primary transition-colors">{s.fullName}</div>
-                    <div className="text-xs text-muted-foreground">Roll {s.meta?.admissionId || "—"} · {s.classSection}</div>
+                    <div className="text-xs text-muted-foreground">
+                      Roll {s.meta?.admissionId || "—"} · {s.classSection}
+                      {s.databaseId ? "" : " · not saved to portal"}
+                    </div>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-xs text-muted-foreground">login: {s.username}</span>
-                    <StudentLoginDetailsButton
-                      studentId={s.databaseId}
-                      fullName={s.fullName}
-                      label="View"
-                    />
+                    <StudentLoginDetailsButton studentId={s.databaseId} fullName={s.fullName} label="View" />
                   </div>
                 </div>
               ))}
@@ -895,7 +960,41 @@ function StudentRoster({
       </Card>
 
       <StudentDetailDialog student={selectedStudent} onClose={() => setSelectedStudent(null)} />
+      <CreatedLoginsDialog logins={createdLogins} onClose={() => setCreatedLogins([])} />
     </div>
+  );
+}
+
+function CreatedLoginsDialog({ logins, onClose }: { logins: CreatedLogin[]; onClose: () => void }) {
+  const copy = () => {
+    void navigator.clipboard.writeText(
+      logins.map((l) => `${l.fullName} (${l.className} ${l.section}) — Username: ${l.username} · Password: ${l.generatedPassword}`).join("\n"),
+    );
+    toast.success("Login details copied");
+  };
+  return (
+    <Dialog open={logins.length > 0} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Student logins created</DialogTitle>
+          <DialogDescription>Share these details with each student. You can view them again from My Students.</DialogDescription>
+        </DialogHeader>
+        <div className="max-h-80 space-y-2 overflow-y-auto">
+          {logins.map((l) => (
+            <div key={l.username} className="rounded-2xl border border-border/60 bg-card/60 px-4 py-3 text-sm">
+              <div className="font-semibold">{l.fullName}</div>
+              <div className="text-xs text-muted-foreground">{l.className} · {l.section}</div>
+              <div className="mt-1 font-mono">Username: {l.username}</div>
+              <div className="font-mono">Password: {l.generatedPassword}</div>
+            </div>
+          ))}
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={copy}><KeyRound className="h-3.5 w-3.5 mr-1.5" />Copy all</Button>
+          <Button onClick={onClose}>Done</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -945,13 +1044,19 @@ function StudentDetailDialog({ student, onClose }: { student: MockAccount | null
           </div>
           <div className="rounded-2xl border border-border/60 bg-card/60 px-4 py-3">
             <div className="text-xs uppercase tracking-wider text-muted-foreground">Password</div>
-            <div className="font-mono text-base font-semibold">{student.password}</div>
+            {student.databaseId ? (
+              <div className="pt-1"><StudentLoginDetailsButton studentId={student.databaseId} fullName={student.fullName} label="Show password" /></div>
+            ) : (
+              <div className="font-mono text-base font-semibold">{student.password || "—"}</div>
+            )}
           </div>
         </div>
         <div className="flex flex-wrap justify-end gap-2 pt-2">
-          <Button type="button" variant="outline" size="sm" onClick={copyLogin}>
-            <KeyRound className="h-3.5 w-3.5 mr-1.5" /> Copy login details
-          </Button>
+          {student.databaseId ? null : (
+            <Button type="button" variant="outline" size="sm" onClick={copyLogin}>
+              <KeyRound className="h-3.5 w-3.5 mr-1.5" /> Copy login details
+            </Button>
+          )}
           <Button type="button" variant="ghost" size="sm" onClick={onClose}>Close</Button>
         </div>
       </DialogContent>
@@ -959,34 +1064,34 @@ function StudentDetailDialog({ student, onClose }: { student: MockAccount | null
   );
 }
 
-function ManualStudentDialog({ onSubmit }: { onSubmit: (s: { name: string; cls: string; section: string; roll: string }) => void }) {
-  const [name, setName] = useState(""); const [cls, setCls] = useState("Class 6");
-  const [section, setSection] = useState("A"); const [roll, setRoll] = useState("");
+function ManualStudentDialog({ sections, saving, onSubmit }: {
+  sections: RosterSectionOption[];
+  saving: boolean;
+  onSubmit: (s: { name: string; cls: string; section: string; roll: string }) => void | Promise<void>;
+}) {
+  const [name, setName] = useState("");
+  const [sectionId, setSectionId] = useState(sections[0]?.id ?? "");
+  const [roll, setRoll] = useState("");
+  const chosen = sections.find((s) => s.id === sectionId) ?? sections[0];
   return (
     <DialogContent>
       <DialogHeader><DialogTitle>Manual Student Entry</DialogTitle></DialogHeader>
       <div className="space-y-3">
         <div className="space-y-1.5"><Label>Full Name</Label><Input value={name} onChange={(e) => setName(e.target.value)} /></div>
-        <div className="grid grid-cols-2 gap-3">
-          <div className="space-y-1.5"><Label>Class</Label>
-            <Select value={cls} onValueChange={setCls}><SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>{CLASS_OPTIONS.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-1.5"><Label>Section</Label>
-            <Select value={section} onValueChange={setSection}><SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>{SECTION_OPTIONS.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
-            </Select>
-          </div>
+        <div className="space-y-1.5"><Label>Class and section</Label>
+          <Select value={chosen?.id ?? ""} onValueChange={setSectionId}><SelectTrigger><SelectValue placeholder="Choose one of your classes" /></SelectTrigger>
+            <SelectContent>{sections.map((c) => <SelectItem key={c.id} value={c.id}>{c.className} · {c.sectionName}</SelectItem>)}</SelectContent>
+          </Select>
         </div>
         <div className="space-y-1.5"><Label>Roll Number</Label><Input value={roll} onChange={(e) => setRoll(e.target.value)} /></div>
         <p className="text-xs text-muted-foreground">A unique username and password are generated automatically when the student is created.</p>
       </div>
       <DialogFooter>
-        <Button onClick={() => {
-          if (!name) { toast.error("Name is required", { description: "Enter the student's full name to create the account." }); return; }
-          onSubmit({ name, cls, section, roll: roll || `R${Math.floor(Math.random()*90+10)}` });
-        }}>Create Student</Button>
+        <Button disabled={saving} onClick={() => {
+          if (name.trim().length < 2) { toast.error("Name is required", { description: "Enter the student's full name to create the account." }); return; }
+          if (!chosen) { toast.error("Choose a class"); return; }
+          void onSubmit({ name: name.trim(), cls: chosen.className, section: chosen.sectionName, roll: roll.trim() });
+        }}>{saving ? "Creating…" : "Create Student"}</Button>
       </DialogFooter>
     </DialogContent>
   );

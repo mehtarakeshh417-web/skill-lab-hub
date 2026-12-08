@@ -50,7 +50,13 @@ export const createProject = createServerFn({ method: "POST" })
     const db = await admin();
 
     const students = await resolveTargetStudents(teacher.school_id, data.target, teacher);
-    if (students.length === 0) throw new Error("No students match the selected audience.");
+    if (students.length === 0) {
+      throw new Error(
+        data.target.kind === "class"
+          ? `${[data.target.className, data.target.section].filter(Boolean).join(" ") || "This class"} has no students yet. Ask your school to add students to this class first.`
+          : "Select at least one of your students.",
+      );
+    }
 
     const insert = await db
       .from("assignments")

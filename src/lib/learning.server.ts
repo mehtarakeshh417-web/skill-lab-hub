@@ -107,14 +107,17 @@ async function resolveSchoolTargets(
     if (error) throw new Error(error.message);
     return data ?? [];
   }
-  let q = supabaseAdmin
+  // Class names and sections are stored in mixed forms ("5" / "Class 5", "A" / "Section A"),
+  // so match them normalised rather than with exact equality.
+  const { normalizeRosterLabel: norm } = await import("./roster-match");
+  const { data, error } = await supabaseAdmin
     .from("students")
-    .select("id, user_id")
+    .select("id, user_id, class_name, section")
     .eq("school_id", schoolId)
     .eq("status", "active");
-  if (target.className) q = q.eq("class_name", target.className);
-  if (target.section) q = q.eq("section", target.section);
-  const { data, error } = await q;
   if (error) throw new Error(error.message);
-  return data ?? [];
+  return (data ?? [])
+    .filter((s) => !target.className || norm(s.class_name) === norm(target.className))
+    .filter((s) => !target.section || norm(s.section) === norm(target.section))
+    .map((s) => ({ id: s.id, user_id: s.user_id }));
 }

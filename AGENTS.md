@@ -1,0 +1,2 @@
+- Students are created only through server functions that write the live `students` table (school: `createStudent`/`bulkCreateStudents`; teacher: `createStudentsAsTeacher`, scoped to the teacher's own class sections). Never store students in the browser mock store — browser-only students cannot sign in or be targeted.
+- Compare class/section labels with `normalizeRosterLabel` (src/lib/roster-match.ts), never exact equality — they are stored as both "5"/"Class 5" and "A"/"Section A".

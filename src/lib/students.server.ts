@@ -344,3 +344,122 @@ export async function getStudentCredentialsForActor(
     note,
   };
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Teacher-created students: saved to the live records, scoped to the teacher's
+// own school and allocated class sections, and linked to the teacher directly.
+// ─────────────────────────────────────────────────────────────────────────────
+export type TeacherStudentInput = { fullName: string; className: string; section: string; rollNumber?: string };
+
+const normKey = (v: string | null | undefined) =>
+  (v ?? "").toLowerCase().replace(/\b(class|grade|section|sec)\b/g, "").replace(/[^a-z0-9]/g, "");
+
+export async function createStudentsForTeacher(
+  inputs: TeacherStudentInput[],
+  actorUserId: string,
+): Promise<BulkResult> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: teacher, error } = await supabaseAdmin
+    .from("teachers")
+    .select("id, school_id, full_name")
+    .eq("user_id", actorUserId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!teacher) throw new Error("Only signed-in teachers can add students here.");
+
+  const { data: sections, error: secErr } = await supabaseAdmin
+    .from("class_sections")
+    .select("class_name, section_name")
+    .eq("school_id", teacher.school_id)
+    .eq("teacher_id", teacher.id);
+  if (secErr) throw new Error(secErr.message);
+  const allowed = new Map(
+    (sections ?? []).map((s) => [`${normKey(s.class_name)}::${normKey(s.section_name)}`, s]),
+  );
+
+  const errors: BulkResult["errors"] = [];
+  inputs.forEach((s, i) => {
+    if (!s.fullName.trim()) errors.push({ row: i + 1, field: "fullName", message: "Name is required" });
+    else if (!allowed.has(`${normKey(s.className)}::${normKey(s.section)}`))
+      errors.push({ row: i + 1, field: "class", message: `${s.className} ${s.section} is not one of your classes` });
+  });
+  if (errors.length) return { createdCount: 0, created: [], errors };
+
+  const { writeAudit } = await import("./security.server");
+  const created: CreatedStudent[] = [];
+  for (let i = 0; i < inputs.length; i++) {
+    const s = inputs[i]!;
+    const sec = allowed.get(`${normKey(s.className)}::${normKey(s.section)}`)!;
+    try {
+      const { record, password } = await provisionStudent(
+        {
+          fullName: s.fullName.trim(),
+          email: "",
+          phone: "",
+          rollNumber: s.rollNumber?.trim() ?? "",
+          className: sec.class_name,
+          section: sec.section_name,
+          gender: "",
+          dateOfBirth: "",
+          guardianName: "",
+          guardianPhone: "",
+          address: "",
+          status: "active",
+        },
+        teacher.school_id,
+        actorUserId,
+      );
+      await supabaseAdmin.from("student_teacher_assignments").insert({
+        school_id: teacher.school_id,
+        teacher_id: teacher.id,
+        student_id: record.id,
+      });
+      created.push({ ...record, generatedPassword: password });
+    } catch (e) {
+      errors.push({ row: i + 1, message: e instanceof Error ? e.message : "Failed to create student" });
+    }
+  }
+  await writeAudit({
+    actorUserId,
+    action: created.length === 1 ? "student.create" : "student.bulk_upload",
+    module: "Students",
+    entityType: created.length === 1 ? "student" : "student_batch",
+    entityLabel: created.length === 1 ? created[0]!.fullName : `${created.length} students`,
+    status: errors.length && !created.length ? "failure" : "success",
+    newValue: { createdCount: created.length, teacherId: teacher.id, schoolId: teacher.school_id },
+    remarks: `Teacher added ${created.length} student account${created.length === 1 ? "" : "s"}${errors.length ? `; ${errors.length} failed` : ""}`,
+  });
+  return { createdCount: created.length, created, errors };
+}
+
+/** Login details for every student mapped to the signed-in teacher (for the CSV export). */
+export async function listTeacherStudentCredentials(actorSupabase: AuthedClient, actorUserId: string) {
+  const { getTeacherWorkspaceForActor } = await import("./classes.server");
+  const { decryptSecret } = await import("./registrations.server");
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const workspace = await getTeacherWorkspaceForActor(actorSupabase, actorUserId);
+  const ids = workspace.students.map((s) => s.id);
+  if (ids.length === 0) return [];
+  const { data, error } = await supabaseAdmin
+    .from("students")
+    .select("id, full_name, class_name, section, roll_number, username, email, initial_password_enc")
+    .in("id", ids)
+    .order("class_name")
+    .order("full_name");
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((s) => {
+    let password = "";
+    if (s.initial_password_enc) {
+      try { password = decryptSecret(s.initial_password_enc); } catch { password = ""; }
+    }
+    return {
+      fullName: s.full_name,
+      className: s.class_name ?? "",
+      section: s.section ?? "",
+      rollNumber: s.roll_number ?? "",
+      username: s.username,
+      email: s.email,
+      password,
+    };
+  });
+}

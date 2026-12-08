@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
+import { StudentPicker } from "@/components/student-picker";
 import { useServerFn } from "@tanstack/react-start";
 import { friendlyError } from "@/lib/messages";
 import {
@@ -608,7 +609,7 @@ function CreateProjectDialog({ roster, rosterSections, onCreated }: { roster: St
             <Tabs value={targetKind} onValueChange={(v) => setTargetKind(v as "students" | "class")}>
               <TabsList>
                 <TabsTrigger value="class">Whole class</TabsTrigger>
-                <TabsTrigger value="students">Selected students</TabsTrigger>
+                <TabsTrigger value="students">Pick students</TabsTrigger>
               </TabsList>
               <TabsContent value="class" className="grid gap-4 pt-4 sm:grid-cols-2">
                 <div>
@@ -632,30 +633,13 @@ function CreateProjectDialog({ roster, rosterSections, onCreated }: { roster: St
                 </div>
               </TabsContent>
               <TabsContent value="students" className="pt-4">
-                <div className="max-h-60 space-y-2 overflow-y-auto">
-                  {roster.length === 0 ? (
-                    <div className="text-sm text-muted-foreground">No students in your school yet.</div>
-                  ) : roster.map((s) => (
-                    <label key={s.id} className="flex cursor-pointer items-center gap-3 rounded-xl border border-border/60 p-3">
-                      <Checkbox
-                        checked={selected.includes(s.id)}
-                        onCheckedChange={(v) =>
-                          setSelected((prev) => (v ? [...prev, s.id] : prev.filter((x) => x !== s.id)))
-                        }
-                      />
-                      <span className="text-sm">
-                        {s.full_name}
-                        <span className="ml-2 text-xs text-muted-foreground">{s.class_name}{s.section ? "-" + s.section : ""}</span>
-                      </span>
-                    </label>
-                  ))}
-                </div>
+                <StudentPicker students={roster} selected={selected} onChange={setSelected} />
               </TabsContent>
             </Tabs>
           </div>
         </div>
         <DialogFooter>
-          <Button size="lg" disabled={saving} onClick={save}>
+          <Button size="lg" disabled={saving || (targetKind === "students" && selected.length === 0)} onClick={save}>
             {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}Assign project
           </Button>
         </DialogFooter>

@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
+import { StudentPicker } from "@/components/student-picker";
 import { useServerFn } from "@tanstack/react-start";
 import { friendlyError } from "@/lib/messages";
 import { QuestionEditor } from "@/components/objective-question-editor";
@@ -568,14 +569,6 @@ function CreateAssignmentDialog({ roster, rosterSections, onCreated }: { roster:
     }
   }
 
-  function toggle(id: string) {
-    setSelected((prev) => {
-      const n = new Set(prev);
-      if (n.has(id)) n.delete(id);
-      else n.add(id);
-      return n;
-    });
-  }
 
   function reset() {
     setTitle(""); setDescription(""); setQuestions([blankQuestion("mcq")]); setAssignmentType("mcq");
@@ -744,30 +737,17 @@ function CreateAssignmentDialog({ roster, rosterSections, onCreated }: { roster:
                 </div>
               </TabsContent>
               <TabsContent value="students" className="pt-4">
-                <div className="max-h-64 space-y-1 overflow-y-auto rounded-2xl border p-2">
-                  {roster.length === 0 ? (
-                    <div className="p-4 text-center text-sm text-muted-foreground">No students in your school yet.</div>
-                  ) : (
-                    roster.map((s) => (
-                      <label key={s.id} className="flex cursor-pointer items-center gap-3 rounded-xl p-2 hover:bg-muted">
-                        <input type="checkbox" checked={selected.has(s.id)} onChange={() => toggle(s.id)} />
-                        <div className="flex-1">
-                          <div className="text-sm font-medium">{s.full_name}</div>
-                          <div className="text-xs text-muted-foreground">
-                            {s.class_name}{s.section ? "-" + s.section : ""}{s.roll_number ? " · #" + s.roll_number : ""}
-                          </div>
-                        </div>
-                      </label>
-                    ))
-                  )}
-                </div>
-                <div className="mt-2 text-xs text-muted-foreground">{selected.size} selected</div>
+                <StudentPicker
+                  students={roster}
+                  selected={Array.from(selected)}
+                  onChange={(ids) => setSelected(new Set(ids))}
+                />
               </TabsContent>
             </Tabs>
           </div>
 
           <DialogFooter>
-            <Button size="lg" onClick={submit} disabled={saving}>
+            <Button size="lg" onClick={submit} disabled={saving || (mode === "students" && selected.size === 0)}>
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : `Publish assignment (${totalMarks} marks)`}
             </Button>
           </DialogFooter>
