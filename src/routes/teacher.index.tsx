@@ -795,6 +795,14 @@ function StudentRoster({
     });
   };
 
+  // Older browser-only students are moved to the portal automatically, once.
+  const autoSaved = useRef(false);
+  useEffect(() => {
+    if (autoSaved.current || localOnly.length === 0 || sections.length === 0) return;
+    autoSaved.current = true;
+    void saveLocalToPortal();
+  }, [localOnly.length, sections.length]);
+
   const onDrop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     const file = e.dataTransfer.files?.[0];
@@ -901,24 +909,6 @@ function StudentRoster({
           </Dialog>
         </div>
       </div>
-
-      {localOnly.length > 0 ? (
-        <div role="alert" className="rounded-2xl border border-amber-400/40 bg-amber-500/10 p-4 text-sm">
-          <div className="flex items-start gap-3">
-            <AlertTriangle className="h-5 w-5 shrink-0 text-amber-500" />
-            <div className="min-w-0 flex-1 space-y-2">
-              <div className="font-semibold">{localOnly.length} student(s) are saved only on this device</div>
-              <p className="text-muted-foreground">
-                These students were added earlier and cannot sign in or receive assignments and projects yet.
-                Save them to the portal to give them real logins (new usernames and passwords are generated).
-              </p>
-              <Button size="sm" disabled={saving} onClick={() => void saveLocalToPortal()}>
-                Save these students to the portal
-              </Button>
-            </div>
-          </div>
-        </div>
-      ) : null}
 
       <div
         onDragOver={(e) => e.preventDefault()}

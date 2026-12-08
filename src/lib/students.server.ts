@@ -83,24 +83,25 @@ function usernameSeed(fullName: string): string {
   return slug || "student";
 }
 
-async function generateUniqueUsername(fullName: string): Promise<string> {
-  const seed = usernameSeed(fullName);
-  for (let attempt = 0; attempt < 25; attempt++) {
-    const suffix = String(1000 + Math.floor(Math.random() * 9000));
-    const candidate = `${seed}${suffix}`;
+/** Standard login: first+last name plus class number, e.g. "aaravsharma5"; duplicates get _1, _2 … */
+async function generateUniqueUsername(fullName: string, className: string | null | undefined): Promise<string> {
+  const name = usernameSeed(fullName).replace(/\./g, "").slice(0, 20) || "student";
+  const cls = (className ?? "").match(/\d+/)?.[0] ?? "";
+  const base = `${name}${cls}`;
+  if (!(await usernameTaken(base))) return base;
+  for (let n = 1; n < 200; n++) {
+    const candidate = `${base}_${n}`;
     if (!(await usernameTaken(candidate))) return candidate;
   }
   throw new Error("Could not generate a unique username. Please try again.");
 }
 
-/** 10 characters, ambiguous glyphs (0/O/1/l/I) excluded so it can be read out loud. */
-function generatePassword(): string {
-  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
-  let out = "";
-  for (let i = 0; i < 10; i++) {
-    out += alphabet[Math.floor(Math.random() * alphabet.length)];
-  }
-  return out;
+/** Simple, easy to say out loud: Firstname@ + 3 digits, e.g. "Aarav@482". */
+function generatePassword(fullName: string): string {
+  const first = (fullName.trim().split(/\s+/)[0] ?? "").replace(/[^a-zA-Z]/g, "").slice(0, 12) || "Student";
+  const cap = first.charAt(0).toUpperCase() + first.slice(1).toLowerCase();
+  const digits = String(100 + Math.floor(Math.random() * 900));
+  return `${cap.length >= 3 ? cap : cap + "Std"}@${digits}`;
 }
 
 async function provisionStudent(
@@ -110,8 +111,8 @@ async function provisionStudent(
 ): Promise<{ record: StudentRecord; password: string }> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { encryptSecret } = await import("./registrations.server");
-  const username = await generateUniqueUsername(input.fullName);
-  const password = generatePassword();
+  const username = await generateUniqueUsername(input.fullName, input.className);
+  const password = generatePassword(input.fullName);
   const loginEmail = `${username}@avartan.app`;
   const contactEmail = input.email.trim().toLowerCase();
 
